@@ -28,11 +28,15 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AgentController;
+use App\Http\Middleware\AgentContent;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 
 // Public routes
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
-Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
+Route::get('/', [HomeController::class, 'index'])->middleware(AgentContent::class)->name('home');
+Route::get('/blog', [BlogController::class, 'index'])->middleware(AgentContent::class)->name('blog.index');
+Route::get('/blog/{slug}', [BlogController::class, 'show'])->middleware(AgentContent::class)->name('blog.show');
+Route::get('/contact', [PageController::class, 'contact'])->middleware(AgentContent::class)->name('contact');
 Route::post('/contact', [ContactController::class, 'submit'])->name('contact.submit');
 
 // Free tools (link-magnet pages — must be above the catch-all {slug} route)
@@ -44,6 +48,14 @@ Route::get('/backlink-checker/report', [BacklinkCheckerController::class, 'show'
 
 Route::get('robots.txt', [RobotsController::class, 'index'])->name('robots');
 Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Public read-only agent discovery and MCP. CSRF exemption applies only to this endpoint.
+Route::get('/.well-known/ai-catalog.json', [AgentController::class, 'catalog'])->name('agent.catalog');
+Route::get('/.well-known/mcp/server-card.json', [AgentController::class, 'legacyCard'])->name('agent.legacy-card');
+Route::get('/mcp/server-card', [AgentController::class, 'card'])->name('agent.card');
+Route::match(['GET', 'POST', 'DELETE'], '/mcp', [AgentController::class, 'mcp'])
+    ->withoutMiddleware([ValidateCsrfToken::class, \Illuminate\Session\Middleware\StartSession::class, \Illuminate\View\Middleware\ShareErrorsFromSession::class])
+    ->middleware('throttle:60,1')->name('agent.mcp');
 
 // Admin routes
 Route::prefix('admin')->middleware('auth')->name('admin.')->group(function () {
@@ -85,4 +97,4 @@ require __DIR__.'/auth.php';
 // Dynamic pages catch-all — MUST be last so it doesn't intercept other routes
 Route::get('/{slug}', [PageController::class, 'show'])
     ->where('slug', '^(?!admin|api|blog|storage|assets|favicon|robots|sitemap|_next|_ignition|livewire|horizon|telescope|up|health).*$')
-    ->name('page.show');
+    ->middleware(AgentContent::class)->name('page.show');

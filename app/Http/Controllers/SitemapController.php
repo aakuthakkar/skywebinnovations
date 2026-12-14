@@ -58,8 +58,15 @@ class SitemapController extends BaseController
             $xml .= $this->url($baseUrl . '/' . $hash, $now, $freq, $priority);
         }
 
+        // Dedicated public contact page and About fallback.
+        $xml .= $this->url($baseUrl . '/contact', $now, 'monthly', '0.7');
+        if (!Page::published()->where('slug', 'about')->exists()) {
+            $xml .= $this->url($baseUrl . '/about', $now, 'monthly', '0.7');
+        }
+
         // Published CMS pages
         foreach (Page::published()->get() as $page) {
+            if ($page->slug === 'contact') continue;
             $xml .= $this->url($baseUrl . '/' . $page->slug, $page->updated_at?->toIso8601String() ?? $now, 'weekly', '0.8');
         }
 
@@ -95,6 +102,8 @@ class SitemapController extends BaseController
             $this->url($baseUrl . '/', $now, 'weekly', '1.0') .
             $this->url($baseUrl . '/website-cost-calculator', $now, 'monthly', '0.9') .
             $this->url($baseUrl . '/backlink-checker', $now, 'monthly', '0.9') .
+            $this->url($baseUrl . '/about', $now, 'monthly', '0.7') .
+            $this->url($baseUrl . '/contact', $now, 'monthly', '0.7') .
             $this->url($baseUrl . '/blog', $now, 'weekly', '0.7') .
             '</urlset>' . "\n";
     }

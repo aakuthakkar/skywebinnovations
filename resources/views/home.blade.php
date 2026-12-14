@@ -22,3 +22,7 @@
 @include('partials.footer')
 
 @endsection
+
+@push('scripts')
+<script src="{{ asset('agent-tools.js') }}" defer></script>
+@endpush

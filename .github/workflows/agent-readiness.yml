@@ -1,0 +1,26 @@
+name: Agent readiness checks
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - feature/agent-readiness
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: dom, mbstring, pdo_sqlite
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: find app routes tests -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: node --check public/agent-tools.js
+      - run: php artisan test --filter=AgentReadinessTest

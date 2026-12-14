@@ -1,8 +1,12 @@
 User-agent: *
 Allow: /
-Disallow: /admin/
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /admin
 Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /password
+Disallow: /verify-email
 Crawl-delay: 1
 
-# Sitemaps
-Sitemap: http://localhost:8000/sitemap.xml
+Sitemap: https://skywebinnovations.com/sitemap.xml
