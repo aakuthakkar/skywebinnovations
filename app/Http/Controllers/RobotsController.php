@@ -11,9 +11,10 @@ class RobotsController extends Controller
     {
         $baseUrl = rtrim(config('app.url'), '/');
         $content = "User-agent: *\n";
-        $content .= "Allow: /\n\n";
+        $content .= "Allow: /\n";
+        $content .= "Content-Signal: search=yes, ai-input=yes, ai-train=no\n\n";
         $content .= "# Block admin and API\n";
-        $content .= "Disallow: /admin/\n";
+        $content .= "Disallow: /admin\n";
         $content .= "Disallow: /api/\n\n";
         $content .= "# Block auth pages\n";
         $content .= "Disallow: /login\n";
