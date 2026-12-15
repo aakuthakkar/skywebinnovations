@@ -38,7 +38,9 @@ class AgentReadinessTest extends TestCase
 
     public function test_public_content_negotiation_does_not_expose_form_fields(): void
     {
-        Route::get('/__agent-test/page', fn () => response('<html><body><main><h1>Company</h1><p>Public services</p><form><input value="secret-token"><p>Private form field</p></form></main><script>privateScript()</script></body></html>'))
+        $router = app('router');
+        $router->setRoutes(new \Illuminate\Routing\RouteCollection());
+        $router->get('/__agent-test/page', fn () => response('<html><body><main><h1>Company</h1><p>Public services</p><form><input value="secret-token"><p>Private form field</p></form></main><script>privateScript()</script></body></html>'))
             ->middleware(AgentContent::class)->name('home');
 
         $this->get('/__agent-test/page', ['Accept' => 'text/html'])->assertOk()
