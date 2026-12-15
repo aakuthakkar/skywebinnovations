@@ -1,0 +1,26 @@
+# Sky Web Innovations
+
+> Website and digital product development company helping businesses, startups and agencies build reliable websites, custom web applications and SaaS products.
+
+Sky Web Innovations is led by Aakash Thakkar, Founder and Technology Lead. The company works with clients internationally, including the US, Canada, Australia, New Zealand and the UK. Services include custom web development, WordPress and WooCommerce, SaaS and MVP development, Laravel backend systems, API integrations, maintenance, technical SEO and performance optimization. Project scope, deliverables, timeline and pricing are agreed before development; the calculator offers indicative estimates, not binding quotations.
+
+## Company and services
+
+- [Homepage](https://skywebinnovations.com/): Company overview and public information.
+- [About Us](https://skywebinnovations.com/about): Company background.
+- [Services](https://skywebinnovations.com/#services): Current development and support services.
+- [Portfolio](https://skywebinnovations.com/#work): Published project showcase.
+- [Website cost calculator](https://skywebinnovations.com/website-cost-calculator): Indicative project estimates.
+- [Contact](https://skywebinnovations.com/contact): Discuss a project or request a quotation.
+- [Blog](https://skywebinnovations.com/blog): Web development and product engineering articles.
+
+## Policies
+
+- [Privacy Policy](https://skywebinnovations.com/privacy-policy): Privacy information.
+- [Terms of Service](https://skywebinnovations.com/terms-of-service): Website and service terms.
+
+## Machine-readable resources
+
+- [Sitemap](https://skywebinnovations.com/sitemap.xml): Public page index.
+- [AI Catalog](https://skywebinnovations.com/.well-known/ai-catalog.json): Discover the read-only MCP server.
+- [MCP Server Card](https://skywebinnovations.com/mcp/server-card): Connection metadata for company information tools.

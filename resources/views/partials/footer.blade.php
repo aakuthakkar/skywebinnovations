@@ -7,23 +7,47 @@
         <p style="margin:0; font-family:'JetBrains Mono'; font-size:12px; color:oklch(0.62 0.02 272);">US · Canada · Australia · New Zealand · UK</p>
       </div>
       @php
-        $allFooterColumns = \App\Models\FooterLink::where('is_active', true)
-          ->select('column_name')
-          ->distinct()
-          ->orderBy('column_name')
-          ->pluck('column_name');
+        $footerLinks = \App\Models\FooterLink::where('is_active', true)
+          ->orderBy('column_name')->ordered()->get();
+        $allFooterColumns = $footerLinks->pluck('column_name')->unique();
+        $requiredFooterLinks = [
+          '/about' => 'About Us',
+          '/contact' => 'Contact Us',
+          '/privacy-policy' => 'Privacy Policy',
+          '/terms-of-service' => 'Terms of Service',
+        ];
+        $footerUrls = [];
+        $footerUrl = function ($url) {
+          if (in_array($url, ['#founder', '#about', '/#founder', '/#about'], true)) return '/about';
+          if (in_array($url, ['#contact', '/#contact'], true)) return '/contact';
+          return str_starts_with($url, '#') ? '/'.$url : $url;
+        };
       @endphp
       @foreach($allFooterColumns as $col)
       <nav aria-label="Footer" style="display:flex; flex-direction:column; gap:10px; font-size:14px; color:oklch(0.85 0.01 272);">
         <span style="font-family:'JetBrains Mono'; font-size:11px; color:oklch(0.6 0.02 272); margin-bottom:4px; text-transform:uppercase;">{{ ucfirst($col) }}</span>
-        @foreach(\App\Models\FooterLink::byColumn($col)->get() as $link)
-          <a href="{{ $link->url }}">{{ $link->label }}</a>
+        @foreach($footerLinks->where('column_name', $col) as $link)
+          @php
+            $href = $footerUrl($link->url);
+            $footerUrls[] = $href;
+          @endphp
+          <a href="{{ $href }}">{{ $link->label }}</a>
         @endforeach
       </nav>
       @endforeach
       @if($allFooterColumns->isEmpty())
-      <nav aria-label="Footer" style="display:flex; flex-direction:column; gap:10px; font-size:14px; color:oklch(0.85 0.01 272);"><span style="font-family:'JetBrains Mono'; font-size:11px; color:oklch(0.6 0.02 272); margin-bottom:4px;">SITE</span><a href="#founder">About Us</a><a href="#services">Services</a><a href="#engage">Process</a><a href="#work">Work</a></nav>
+      <nav aria-label="Footer" style="display:flex; flex-direction:column; gap:10px; font-size:14px; color:oklch(0.85 0.01 272);"><span style="font-family:'JetBrains Mono'; font-size:11px; color:oklch(0.6 0.02 272); margin-bottom:4px;">SITE</span><a href="/about">About Us</a><a href="/#services">Services</a><a href="/#engage">Process</a><a href="/#work">Work</a>@php $footerUrls[] = '/about'; @endphp</nav>
       <div style="display:flex; flex-direction:column; gap:10px; font-size:14px; color:oklch(0.85 0.01 272);"><span style="font-family:'JetBrains Mono'; font-size:11px; color:oklch(0.6 0.02 272); margin-bottom:4px;">CONTACT</span><a href="mailto:{{ $settings['contact_email'] ?? 'info@skywebinnovations.com' }}">{{ $settings['contact_email'] ?? 'info@skywebinnovations.com' }}</a><a href="tel:{{ $settings['contact_phone_raw'] ?? '+917990903773' }}">{{ $settings['contact_phone'] ?? '+91 79909 03773' }}</a><a href="{{ $settings['linkedin_url'] ?? 'https://www.linkedin.com/in/aakash-thakkar-a8b9a988/' }}" target="_blank" rel="noopener">LinkedIn ↗</a></div>
+      @endif
+      @if(array_diff(array_keys($requiredFooterLinks), $footerUrls))
+      <nav aria-label="Company and legal" style="display:flex; flex-direction:column; gap:10px; font-size:14px; color:oklch(0.85 0.01 272);">
+        <span style="font-family:'JetBrains Mono'; font-size:11px; color:oklch(0.6 0.02 272); margin-bottom:4px; text-transform:uppercase;">Company</span>
+        @foreach($requiredFooterLinks as $href => $label)
+          @unless(in_array($href, $footerUrls, true))
+            <a href="{{ $href }}">{{ $label }}</a>
+          @endunless
+        @endforeach
+      </nav>
       @endif
     </div>
     <div aria-hidden="true" style="font-family:'Bricolage Grotesque'; font-weight:700; font-size:clamp(64px,16vw,240px); line-height:0.8; letter-spacing:-0.065em; text-align:center; color:transparent; -webkit-text-stroke:1px oklch(0.4 0.06 273); overflow:hidden; white-space:nowrap;">{{ $settings['site_name'] ?? 'Sky Web' }}<span style="color:var(--acc, oklch(0.62 0.19 273)); -webkit-text-stroke:0;">.</span></div>
